@@ -1,0 +1,110 @@
+name: EDUVERSE X CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  # ═══════════════════════════════════════════
+  # Lint & Type Check
+  # ═══════════════════════════════════════════
+  lint:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [web, server]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/${{ matrix.app }}
+        run: npm ci
+
+      - name: Type check
+        working-directory: apps/${{ matrix.app }}
+        run: npx tsc --noEmit
+
+  # ═══════════════════════════════════════════
+  # Build Frontend
+  # ═══════════════════════════════════════════
+  build-web:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Build
+        working-directory: apps/web
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: apps/web/dist
+
+  # ═══════════════════════════════════════════
+  # Build Backend
+  # ═══════════════════════════════════════════
+  build-server:
+    name: Build Backend
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: apps/server/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/server
+        run: npm ci
+
+      - name: Build
+        working-directory: apps/server
+        run: npm run build
+
+  # ═══════════════════════════════════════════
+  # Docker Build (Production)
+  # ═══════════════════════════════════════════
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: [build-web, build-server]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: |
+          docker compose -f docker/docker-compose.yml build web server
+
+      - name: Docker Compose validation
+        run: |
+          docker compose -f docker/docker-compose.yml config

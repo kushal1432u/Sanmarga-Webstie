@@ -1,0 +1,17 @@
+{
+  "name": "eduverse-x",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EDUVERSE X — AI-Powered Autonomous University Operating System",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "cd apps/web && npm run dev",
+    "dev:server": "cd apps/server && npm run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean"
+  },
+  "keywords": ["university", "lms", "erp", "cms", "ai", "eduverse"],
+  "author": "EDUVERSE X Team",
+  "license": "MIT"
+}

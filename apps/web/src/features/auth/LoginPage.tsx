@@ -47,12 +47,6 @@ export default function LoginPage() {
     }
   };
 
-  const demoAccounts = [
-    { label: 'Chairman', email: 'chairman@sanmarga.edu', icon: '👔' },
-    { label: 'Faculty', email: 'faculty@sanmarga.edu', icon: '👨‍🏫' },
-    { label: 'Student', email: 'student@sanmarga.edu', icon: '🎓' },
-    { label: 'Admin', email: 'admin@sanmarga.edu', icon: '⚙️' },
-  ];
 
   const features = [
     { icon: Shield, label: 'Enterprise Security', desc: 'MFA & RBAC' },
@@ -270,33 +264,7 @@ export default function LoginPage() {
               </button>
             </form>
 
-            {/* Divider */}
-            <div className="flex items-center my-6">
-              <div className="flex-1 border-t border-slate-700/50" />
-              <span className="px-3 text-xs text-slate-500">Demo Accounts</span>
-              <div className="flex-1 border-t border-slate-700/50" />
-            </div>
 
-            {/* Demo Account Quick Login */}
-            <div className="grid grid-cols-2 gap-2">
-              {demoAccounts.map((account) => (
-                <button
-                  key={account.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(account.email);
-                    setPassword('admin123');
-                    setError('');
-                  }}
-                  className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-slate-800/40 border border-slate-700/30 
-                    hover:bg-slate-700/40 hover:border-indigo-500/20 text-sm text-slate-300 
-                    hover:text-white transition-all duration-200"
-                >
-                  <span className="text-base">{account.icon}</span>
-                  <span className="font-medium text-xs">{account.label}</span>
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Footer */}
